@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generatedAt": "2026-11-27T06:44:48.287Z",
+  "generatedAt": "2026-12-05T06:48:26.775Z",
   "schemaVersion": 3,
   "reviewEngineVersion": 1,
   "request": "review this change",
@@ -15,28 +15,28 @@
     "concepts": [],
     "topFiles": [
       {
-        "path": "CHANGELOG.md",
-        "score": 0,
-        "riskFlags": []
-      },
-      {
-        "path": "docs/index.md",
-        "score": 0,
-        "riskFlags": []
-      },
-      {
-        "path": "RELEASE.md",
-        "score": 0,
-        "riskFlags": []
-      },
-      {
-        "path": "server.json",
-        "score": 0,
-        "riskFlags": []
-      },
-      {
         "path": "src/lib/review.js",
         "score": 41,
+        "riskFlags": []
+      },
+      {
+        "path": "src/lib/pr-review.js",
+        "score": 36,
+        "riskFlags": []
+      },
+      {
+        "path": "codex/skills/solumbe-review/SKILL.md",
+        "score": 32.2,
+        "riskFlags": []
+      },
+      {
+        "path": "src/lib/risk-paths.js",
+        "score": 18,
+        "riskFlags": []
+      },
+      {
+        "path": "src/lib/agent-tools.js",
+        "score": 16,
         "riskFlags": []
       }
     ],
@@ -45,13 +45,12 @@
     ]
   },
   "prReviewSummary": {
-    "changedFiles": 7,
-    "additions": 20,
-    "deletions": 11,
+    "changedFiles": 1,
+    "additions": 19,
+    "deletions": 19,
     "riskLevel": "low",
     "riskFlags": [
-      "dependency",
-      "no test files changed"
+      "dependency"
     ],
     "reviewTargetsCount": 0
   },
@@ -63,7 +62,7 @@
       {
         "name": "Changed files",
         "status": "PASS",
-        "summary": "7 changed files found."
+        "summary": "1 changed file found."
       },
       {
         "name": "Commit snapshot",
@@ -83,7 +82,7 @@
       {
         "name": "Release discipline",
         "status": "PASS",
-        "summary": "Version metadata is SemVer and changelog was updated."
+        "summary": "Version metadata changed but the project version is unchanged (dependency or lockfile update)."
       },
       {
         "name": "Validation commands",
@@ -107,22 +106,16 @@
       }
     ],
     "changedFiles": [
-      "CHANGELOG.md",
-      "RELEASE.md",
-      "docs/assets/solumbe-how-it-works.html",
-      "docs/index.md",
-      "package-lock.json",
-      "package.json",
-      "server.json"
+      "package-lock.json"
     ],
     "subject": {
       "kind": "git-commit",
-      "baseSha": "56d9b9204af579ee07f5a250f8bb760c99bdc619",
-      "headSha": "b7949a81dae34f280f138df5cd060bcba24b3f95",
-      "treeSha": "bf6ee414985401c36243e8e0e3304f7efbaa5622"
+      "baseSha": "b7949a81dae34f280f138df5cd060bcba24b3f95",
+      "headSha": "c90c729ce91719024350a5c6bab47a3fe1d8d9fe",
+      "treeSha": "46d5366fda2d8c87ad60c6fab621cc7dcd2ad453"
     }
   },
   "tokenEstimate": {
-    "fullJson": 562
+    "fullJson": 552
   }
 }
