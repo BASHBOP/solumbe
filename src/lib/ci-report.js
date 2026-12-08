@@ -26,8 +26,14 @@ const VERDICTS = new Set(["PASS", "WARN", "FAIL"]);
  * @returns {CiReport}
  */
 export function evaluateCiResult(stdout, options = {}) {
-  const exitCode = Number.isInteger(options.exitCode) ? Number(options.exitCode) : 0;
   const stderr = String(options.stderr ?? "").trim();
+  // An exit code that was passed but cannot be read is a broken pipeline, never
+  // a pass. One that was not passed at all (a gate piped straight in) leaves the
+  // JSON verdict to speak for itself.
+  const given = options.exitCode !== undefined;
+  if (given && !(Number.isInteger(options.exitCode) && Number(options.exitCode) >= 0)) {
+    return executionError(`gate exit code ${String(options.exitCode)} is not a non-negative integer`, stderr);
+  }
   let data;
   try {
     data = JSON.parse(String(stdout ?? "").trim());
@@ -44,8 +50,8 @@ export function evaluateCiResult(stdout, options = {}) {
   }
 
   const expectedExit = verdict === "FAIL" ? 1 : 0;
-  if (exitCode !== expectedExit) {
-    return executionError(`gate verdict ${verdict} disagreed with its process exit code ${exitCode}`, stderr, [
+  if (given && options.exitCode !== expectedExit) {
+    return executionError(`gate verdict ${verdict} disagreed with its process exit code ${options.exitCode}`, stderr, [
       `Expected exit code ${expectedExit} for ${verdict}.`,
     ]);
   }
@@ -62,8 +68,8 @@ export function evaluateCiResult(stdout, options = {}) {
       verdict === "PASS"
         ? "Solumbe gate passed."
         : verdict === "WARN"
-          ? `Solumbe gate passed with advisory warnings${detail ? ` — ${detail}` : "."}`
-          : `Solumbe gate failed${detail ? ` — ${detail}` : "."}`,
+          ? `Solumbe gate passed with advisory warnings${detail ? `: ${detail}` : "."}`
+          : `Solumbe gate failed${detail ? `: ${detail}` : "."}`,
     details: checks
       .filter((/** @type {any} */ check) => check?.status === "WARN" || check?.status === "FAIL")
       .map((/** @type {any} */ check) => `${check.name ?? "check"}: ${check.summary ?? check.status}`),
@@ -82,7 +88,7 @@ function executionError(message, stderr, details = []) {
     verdict: null,
     status: "EXECUTION_ERROR",
     exitCode: 1,
-    summary: `Solumbe gate execution error — ${message}`,
+    summary: `Solumbe gate execution error: ${message}`,
     details: [...details, ...(stderr ? [`stderr: ${stderr}`] : [])],
     error: message,
   };

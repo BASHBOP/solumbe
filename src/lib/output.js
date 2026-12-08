@@ -136,7 +136,7 @@ Usage:
   solumbe catalog [--catalog file] [--json]
   solumbe search <query> [--catalog file] [--limit n] [--offline] [--json]
   solumbe context <query> [--path repo] [--ref git-ref] [--limit n] [--expand] [--online] [--out file] [--json]
-  solumbe session <query> [--path repo] [--base ref] [--staged | --head ref] [--intent file] [--run-validation] [--out file] [--json]
+  solumbe session <query> [--path repo] [--base ref] [--staged | --head ref] [--intent file] [--redeclare] [--run-validation] [--out file] [--json]
   solumbe impact <repo> <query> [--top n] [--ref git-ref] [--diff-base ref] [--out file] [--json] [--mermaid]
   solumbe obsidian <repo> [--query text] [--out vault-dir] [--limit n] [--top n] [--json]
   solumbe ax <repo> <query> [--top n] [--out file] [--json]

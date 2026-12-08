@@ -477,9 +477,6 @@ permissions:
   contents: read
   issues: write
   pull-requests: read
-  checks: read
-  statuses: read
-  actions: read
 
 jobs:
 ${qualityJob}${options.governed ? buildGovernedGateJob(toolRepo, toolRef) : ""}  review:
@@ -574,6 +571,14 @@ function buildGovernedGateJob(toolRepo, toolRef) {
   return `  solumbe-gate:
     name: Solumbe governed gate
     runs-on: ubuntu-latest
+    # Only this job reads check runs, statuses and workflow runs, so only this
+    # job is granted them. Job permissions replace the workflow's, in full.
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+      statuses: read
+      actions: read
 
     steps:
       - name: Checkout PR head

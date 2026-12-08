@@ -43,3 +43,26 @@ test("ci-report rejects a verdict and process exit mismatch", () => {
   assert.equal(report.status, "EXECUTION_ERROR");
   assert.match(report.error, /disagreed/);
 });
+
+test("ci-report treats an exit code it cannot read as an execution error, never a pass", () => {
+  for (const exitCode of [Number.NaN, -1, 1.5]) {
+    const report = evaluateCiResult(gate("PASS"), { exitCode });
+    assert.equal(report.status, "EXECUTION_ERROR", String(exitCode));
+    assert.equal(report.exitCode, 1);
+  }
+});
+
+test("ci-report without an exit code lets the JSON verdict speak", () => {
+  assert.equal(evaluateCiResult(gate("PASS")).status, "PASS");
+  const failed = evaluateCiResult(gate("FAIL"));
+  assert.deepEqual({ status: failed.status, exitCode: failed.exitCode }, { status: "FAIL", exitCode: 1 });
+});
+
+test("ci-report output carries no em-dashes", () => {
+  for (const report of [
+    evaluateCiResult(gate("WARN", { checks: [{ name: "Risk", status: "WARN", summary: "x" }] }), { exitCode: 0 }),
+    evaluateCiResult("nope"),
+  ]) {
+    assert.doesNotMatch(formatCiReport(report), /\u2014/);
+  }
+});

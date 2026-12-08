@@ -398,6 +398,7 @@ async function handleSession(parsed) {
     policy: typeof parsed.flags.policy === "string" ? parsed.flags.policy : undefined,
     governance: typeof parsed.flags.governance === "string" ? parsed.flags.governance : undefined,
     runValidation: parsed.flags.run_validation === true,
+    redeclare: parsed.flags.redeclare === true,
   });
 
   if (parsed.flags.json) {
@@ -1482,7 +1483,9 @@ async function handleCiReport(parsed) {
   const stderrPath = typeof parsed.flags.stderr === "string" ? parsed.flags.stderr : undefined;
   const stderr = stderrPath ? readFileSync(stderrPath, "utf8") : "";
   const rawExitCode = parsed.flags.exit_code;
-  const exitCode = rawExitCode === undefined || rawExitCode === true ? 0 : Number(rawExitCode);
+  // A bare `--exit-code` or a non-numeric value is passed through as NaN, so
+  // ci-report reports an execution error instead of reading it as exit 0.
+  const exitCode = rawExitCode === undefined ? undefined : /^\d+$/.test(String(rawExitCode)) ? Number(rawExitCode) : Number.NaN;
   const report = evaluateCiResult(stdout, { exitCode, stderr });
 
   if (parsed.flags.json) {
