@@ -1,12 +1,12 @@
 {
   "ok": true,
-  "generatedAt": "2026-12-08T12:23:42.489Z",
+  "generatedAt": "2026-12-08T14:02:57.150Z",
   "schemaVersion": 3,
   "reviewEngineVersion": 1,
   "request": "review this change",
   "requestStated": false,
-  "verdict": "WARN",
-  "confidence": 70,
+  "verdict": "PASS",
+  "confidence": 85,
   "repo": {
     "root": "/home/runner/work/solumbe/solumbe",
     "name": "solumbe"
@@ -15,54 +15,55 @@
     "concepts": [],
     "topFiles": [
       {
-        "path": "src/cli.js",
-        "score": 15,
-        "riskFlags": []
-      },
-      {
         "path": "CHANGELOG.md",
         "score": 0,
         "riskFlags": []
       },
       {
-        "path": "src/lib/ci-report.js",
+        "path": "docs/index.md",
         "score": 0,
         "riskFlags": []
       },
       {
-        "path": "src/lib/init.js",
+        "path": "RELEASE.md",
         "score": 0,
         "riskFlags": []
       },
       {
-        "path": "src/lib/output.js",
+        "path": "server.json",
         "score": 0,
+        "riskFlags": []
+      },
+      {
+        "path": "src/lib/review.js",
+        "score": 41,
         "riskFlags": []
       }
     ],
     "risks": [
-      "Auth/security change: verify permissions, redirects, sessions, and unauthorized states."
+      "No obvious high-risk domain detected. Main risk is missing a caller or test outside the matched files."
     ]
   },
   "prReviewSummary": {
-    "changedFiles": 9,
-    "additions": 120,
-    "deletions": 19,
+    "changedFiles": 7,
+    "additions": 16,
+    "deletions": 11,
     "riskLevel": "low",
     "riskFlags": [
-      "auth/security"
+      "dependency",
+      "no test files changed"
     ],
     "reviewTargetsCount": 0
   },
   "pass": {
-    "verdict": "WARN",
+    "verdict": "PASS",
     "policy": "standard",
     "governance": "solo",
     "checks": [
       {
         "name": "Changed files",
         "status": "PASS",
-        "summary": "9 changed files found."
+        "summary": "7 changed files found."
       },
       {
         "name": "Commit snapshot",
@@ -76,13 +77,13 @@
       },
       {
         "name": "Risk review",
-        "status": "WARN",
-        "summary": "Risk-sensitive files changed (auth/security: 1); maintainer review should be explicit."
+        "status": "PASS",
+        "summary": "No obvious risk-sensitive file paths changed."
       },
       {
         "name": "Release discipline",
         "status": "PASS",
-        "summary": "No version metadata changes found."
+        "summary": "Version metadata is SemVer and changelog was updated."
       },
       {
         "name": "Validation commands",
@@ -107,23 +108,21 @@
     ],
     "changedFiles": [
       "CHANGELOG.md",
-      "src/cli.js",
-      "src/lib/ci-report.js",
-      "src/lib/init.js",
-      "src/lib/output.js",
-      "src/lib/session.js",
-      "tests/ci-report.test.js",
-      "tests/init.test.js",
-      "tests/session.test.js"
+      "RELEASE.md",
+      "docs/assets/solumbe-how-it-works.html",
+      "docs/index.md",
+      "package-lock.json",
+      "package.json",
+      "server.json"
     ],
     "subject": {
       "kind": "git-commit",
-      "baseSha": "c90c729ce91719024350a5c6bab47a3fe1d8d9fe",
-      "headSha": "d37e54313dbbd0b1700b3b013f3fe8bbcc04d319",
-      "treeSha": "c699f1b03a98a510e149dda42ba0ac31709ef95a"
+      "baseSha": "d37e54313dbbd0b1700b3b013f3fe8bbcc04d319",
+      "headSha": "8b70ee8ca6618861b3f1909e009f6a267bd9b84d",
+      "treeSha": "602d239ea352514b5a0b06eb4f7551cb67d352c7"
     }
   },
   "tokenEstimate": {
-    "fullJson": 573
+    "fullJson": 562
   }
 }
