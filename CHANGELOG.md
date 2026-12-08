@@ -6,6 +6,8 @@ This project follows SemVer.
 
 ## [Unreleased]
 
+## [4.14.1] - 2026-12-08
+
 - **`solumbe session` keeps the declared intent.** A re-run rebuilt the intent from a fresh impact pass and wrote it over `.solumbe/intent.json`, so running it after the edit, as the governed `workflow.md` says to, dropped every amendment and declared scope from a tree that already held the change. A re-run for the same request now reads the intent back with its amendments; `--intent <file>` always reuses that file; a different request or `--redeclare` declares a new one. The result says which in `intentDeclared`.
 - **`solumbe ci-report` fails closed on an exit code it cannot read.** A bare `--exit-code` or a value such as `abc` was read as 0, so a PASS verdict passed. Either is now an execution error. Leaving `--exit-code` out still lets the JSON verdict speak.
 - **The governed workflow grants its extra reads to the governed job only.** `checks`, `statuses` and `actions: read` were set for every job in every generated workflow, the classic profile included.
