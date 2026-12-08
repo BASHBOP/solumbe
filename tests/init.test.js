@@ -57,8 +57,12 @@ test("initProject governed profile scaffolds the reusable session loop and fail-
   assert.equal(manifest.boundaries.mergesPullRequests, false);
 
   const workflow = fs.readFileSync(path.join(fixture, ".github", "workflows", "solumbe-ci.yml"), "utf8");
-  assert.match(workflow, /checks: read/);
-  assert.match(workflow, /actions: read/);
+  // The extra reads belong to the governed job alone, not to every job.
+  const [head, jobs] = workflow.split(/^jobs:$/m);
+  assert.doesNotMatch(head, /checks: read|actions: read|statuses: read/);
+  const governed = jobs.slice(jobs.indexOf("solumbe-gate:"), jobs.indexOf("  review:"));
+  assert.match(governed, /permissions:\n\s+contents: read\n\s+pull-requests: read\n\s+checks: read\n\s+statuses: read\n\s+actions: read/);
+  assert.doesNotMatch(jobs.slice(jobs.indexOf("  review:")), /checks: read/);
   assert.match(workflow, /name: Solumbe governed gate/);
   assert.match(workflow, /gate --pr/);
   assert.match(workflow, /ci-report/);

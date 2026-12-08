@@ -1,8 +1,9 @@
+import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { generateContextPack } from "./context-engine.js";
 import { generateImpact } from "./impact.js";
-import { declaredScope, intentFromImpact, verifyIntent, writeIntent } from "./intent.js";
+import { DEFAULT_INTENT_PATH, declaredScope, intentFromImpact, readIntent, verifyIntent, writeIntent } from "./intent.js";
 import { generateConvergence, formatConvergenceMarkdown } from "./converge.js";
 import { evaluateLocal } from "./pass-local.js";
 
@@ -11,8 +12,14 @@ import { evaluateLocal } from "./pass-local.js";
  * impact happen before the edit; convergence and the local gate evaluate the
  * current tree so the same command can be used before and after an edit.
  *
+ * The declared intent is the scope contract, so it is written once, before the
+ * edit, and then kept: a re-run for the same request (or with `intent` naming a
+ * file) reads it back with its amendments instead of re-declaring scope from a
+ * tree that already holds the change. A different request, or `redeclare`,
+ * declares a new one.
+ *
  * @param {string} request
- * @param {{ path?: string, base?: string, head?: string, staged?: boolean, top?: number, limit?: number, intent?: string, policy?: string, governance?: string, runValidation?: boolean }} [options]
+ * @param {{ path?: string, base?: string, head?: string, staged?: boolean, top?: number, limit?: number, intent?: string, redeclare?: boolean, policy?: string, governance?: string, runValidation?: boolean }} [options]
  * @returns {Record<string, any>}
  */
 export function runSession(request, options = {}) {
@@ -22,8 +29,13 @@ export function runSession(request, options = {}) {
   const root = gitRoot(repoPath);
   const context = generateContextPack(query, { path: root, limit: options.limit, includeEvidence: true }).data;
   const impact = generateImpact(query, { path: root, top: options.top ?? 10 }).data;
-  const intent = intentFromImpact(impact);
-  const intentPath = writeIntent(root, intent, options.intent ?? ".solumbe/intent.json");
+  const intentSource = options.intent ?? DEFAULT_INTENT_PATH;
+  const existing = !options.redeclare && fs.existsSync(path.resolve(root, intentSource)) ? readIntent(root, intentSource) : null;
+  // A file named with `intent` is the contract the caller means; the default
+  // file is reused only while it belongs to this request.
+  const reuse = existing !== null && (options.intent !== undefined || existing.request === query);
+  const intent = reuse ? existing : intentFromImpact(impact);
+  const intentPath = reuse ? path.resolve(root, intentSource) : writeIntent(root, intent, intentSource);
   const verified = verifyIntent(intent);
   if (!verified.ok) throw new Error(`session intent does not verify: ${verified.error}`);
 
@@ -54,6 +66,7 @@ export function runSession(request, options = {}) {
     repo: { root, name: context.repos?.[0]?.name ?? path.basename(root) },
     base,
     intentPath,
+    intentDeclared: !reuse,
     context,
     impact,
     intent,
@@ -77,7 +90,7 @@ export function formatSessionMarkdown(data) {
     `Repository: ${data.repo.name}`,
     `Root: ${data.repo.root}`,
     `Base: ${data.base}`,
-    `Intent: ${data.intentPath}`,
+    `Intent: ${data.intentPath}${data.intentDeclared === false ? " (kept from an earlier run)" : ""}`,
     `Verdict: **${data.verdict}**`,
     "",
     "## Context",
@@ -105,7 +118,7 @@ export function formatSessionMarkdown(data) {
     "## Gate",
     "",
     `- Verdict: **${gate.verdict ?? "unknown"}**`,
-    ...(gate.checks ?? []).map((/** @type {any} */ check) => `- ${check.status}: ${check.name} — ${check.summary}`),
+    ...(gate.checks ?? []).map((/** @type {any} */ check) => `- ${check.status}: ${check.name}: ${check.summary}`),
   ];
   return lines.join("\n");
 }
